@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1f2937">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="牛牛买不买">
+<title>牛牛买不买</title>
+<style>
+:root{
+  --bg:#eef1f5; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
+  --green:#16a34a; --green-bg:#e8f7ee; --amber:#d97706; --amber-bg:#fef4e2;
+  --red:#dc2626; --red-bg:#fdeaea; --blue:#2563eb; --blue-bg:#e8effd;
+  --purple:#7c3aed; --purple-bg:#f1ebfe;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);
+  padding:12px 12px calc(40px + env(safe-area-inset-bottom));
+  font-size:15px;line-height:1.5;
+}
+.wrap{max-width:680px;margin:0 auto}
+h1{font-size:20px;margin:6px 0 4px;text-align:center;color:#111827;font-weight:800;letter-spacing:1px}
+.subtitle{text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:11px;font-weight:500;color:#fff;background:var(--blue);padding:2px 8px;border-radius:20px;white-space:nowrap}
+.tag.green{background:var(--green)}
+.tag.amber{background:var(--amber)}
+.tag.purple{background:var(--purple)}
+.btn-ghost{font-size:12px;color:var(--blue);background:none;border:none;padding:8px 0;cursor:pointer;font-weight:600;min-height:32px}
+.btn{width:100%;font-size:15px;font-weight:600;color:#fff;background:var(--blue);border:none;border-radius:10px;padding:13px;cursor:pointer;min-height:46px}
+.btn:active{opacity:.85}
+.btn.secondary{background:#e5e7eb;color:var(--text)}
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input{
+  width:100%;font-size:24px;font-weight:600;padding:10px 12px;border:2px solid var(--border);
+  border-radius:10px;outline:none;background:#f9fafb;color:var(--text);
+  font-variant-numeric:tabular-nums;font-family:inherit;
+  -webkit-appearance:none;appearance:none;
+}
+.field input:focus{border-color:var(--blue);background:#fff}
+.field.small input{font-size:16px;padding:9px 10px}
+
+/* Tab */
+.tabs{display:flex;background:#e5e7eb;border-radius:12px;padding:4px;margin-bottom:12px;gap:4px}
+.tab{
+  flex:1;font-size:14px;font-weight:700;padding:10px 6px;border:none;border-radius:9px;
+  background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;min-height:44px;
+  transition:background .2s,color .2s;
+}
+.tab.active{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.panel{display:none}
+.panel.active{display:block}
+
+/* 买牛决策原有样式 */
+.decision{border-radius:14px;padding:22px 16px;margin-bottom:12px;text-align:center;color:#fff;background:#9ca3af;transition:background .25s}
+.decision.buy{background:linear-gradient(135deg,#16a34a,#15803d)}
+.decision.caution{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.decision.reject{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.decision .verdict{font-size:36px;font-weight:800;letter-spacing:3px;margin-bottom:4px;line-height:1.1}
+.decision .desc{font-size:13px;opacity:.95;margin-bottom:14px;padding:0 8px}
+.decision-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(255,255,255,.16);border-radius:10px;padding:10px 6px}
+.decision-stats div{font-size:11px;opacity:.9}
+.decision-stats b{display:block;font-size:17px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.profit-hero{text-align:center;padding:6px 0 14px}
+.profit-amount{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-1px;transition:color .2s;word-break:break-all}
+.profit-amount.pos{color:var(--green)}
+.profit-amount.neg{color:var(--red)}
+.profit-amount.none{color:var(--muted);font-size:30px}
+.profit-margin{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.profit-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profit-breakdown .item{background:#f9fafb;border-radius:10px;padding:10px 12px}
+.profit-breakdown .item .k{font-size:12px;color:var(--muted)}
+.profit-breakdown .item .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.gauge{padding:8px 0 4px}
+.bar{position:relative;height:14px;border-radius:8px;overflow:hidden;display:flex;background:#f3f4f6}
+.seg{height:100%}
+.seg.green{background:#22c55e}
+.seg.amber{background:#f59e0b}
+.seg.red{background:#ef4444}
+.marker{position:absolute;top:-7px;bottom:-7px;width:4px;background:#111827;border-radius:2px;transform:translateX(-2px);box-shadow:0 0 0 2px #fff}
+.bubble{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.gauge-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px;font-size:12px;color:var(--muted)}
+.gauge-legend b{color:var(--text);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.dot.green{background:#22c55e}.dot.amber{background:#f59e0b}.dot.red{background:#ef4444}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.compare .col{background:#f9fafb;border-radius:10px;padding:12px 6px;text-align:center}
+.compare .name{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.compare .val{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.compare .sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.rev-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border)}
+.rev-row:last-child{border-bottom:none}
+.rev-label{font-size:13px;color:var(--muted);flex:1}
+.rev-value{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.rev-value small{font-size:11px;font-weight:500;color:var(--muted);display:block}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.note b{color:var(--text)}
+textarea{
+  width:100%;min-height:110px;font-size:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  padding:10px;border:2px solid var(--border);border-radius:10px;outline:none;resize:vertical;background:#f9fafb;
+  -webkit-appearance:none;appearance:none;
+}
+textarea:focus{border-color:var(--blue);background:#fff}
+.history-result{margin-top:12px;font-size:13px;line-height:1.9;display:none}
+.history-result.show{display:block}
+.history-result .k{color:var(--muted)}
+.history-result .v{font-weight:700;font-variant-numeric:tabular-nums}
+.row-btns{display:flex;gap:8px;margin-top:10px}
+.row-btns .btn{flex:1}
+
+/* 屠宰核算新样式 */
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.hero-item{border-radius:12px;padding:14px 6px;text-align:center;color:#fff;min-width:0}
+.hero-item.rate{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.hero-item.price{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
+.hero-item.profit.pos{background:linear-gradient(135deg,#16a34a,#15803d)}
+.hero-item.profit.neg{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.hero-item.profit.zero{background:linear-gradient(135deg,#6b7280,#4b5563)}
+.hero-item .k{font-size:11px;opacity:.9;white-space:nowrap}
+.hero-item .v{font-size:clamp(16px,5.2vw,24px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:5px;word-break:break-all}
+.hero-item .s{font-size:10px;opacity:.9;margin-top:4px;line-height:1.3}
+
+.verdict-box{border-radius:12px;padding:16px;text-align:center;margin-bottom:12px}
+.verdict-box.pos{background:var(--green-bg);color:#166534}
+.verdict-box.neg{background:var(--red-bg);color:#991b1b}
+.verdict-box .title{font-size:20px;font-weight:800;margin-bottom:6px;line-height:1.2}
+.verdict-box .text{font-size:13px;line-height:1.65}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.detail-grid .item{background:#f9fafb;border-radius:10px;padding:10px 12px}
+.detail-grid .item .k{font-size:11px;color:var(--muted);line-height:1.35}
+.detail-grid .item .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.25}
+.detail-grid .item .s{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+.advice-item{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--border);align-items:flex-start}
+.advice-item:last-child{border-bottom:none}
+.advice-icon{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;margin-top:1px}
+.advice-icon.good{background:var(--green)}
+.advice-icon.warn{background:var(--amber)}
+.advice-icon.bad{background:var(--red)}
+.advice-body{flex:1;min-width:0}
+.advice-title{font-size:13px;font-weight:700;margin-bottom:2px;line-height:1.35}
+.advice-text{font-size:12px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>牛牛买不买</h1>
+  <div class="subtitle">买前算一算，屠宰后核一核</div>
+
+  <!-- Tab 切换 -->
+  <div class="tabs">
+    <button class="tab active" data-tab="buy">买牛决策</button>
+    <button class="tab" data-tab="slaughter">屠宰核算</button>
+  </div>
+
+  <!-- ================= 买牛决策 ================= -->
+  <div class="panel active" id="panel-buy">
+    <div class="card">
+      <div class="card-title">本批牛信息 <span class="tag">现场输入</span></div>
+      <div class="input-grid">
+        <div class="field">
+          <label>毛重（斤）</label>
+          <input type="number" inputmode="decimal" step="any" id="weight" placeholder="922">
+        </div>
+        <div class="field">
+          <label>活牛单价（元/斤）</label>
+          <input type="number" inputmode="decimal" step="0.1" id="price" placeholder="15.8">
+        </div>
+      </div>
+    </div>
+
+    <div class="decision" id="decision">
+      <div class="verdict" id="verdict">请输入数据</div>
+      <div class="desc" id="verdictDesc">输入毛重和单价后自动判断</div>
+      <div class="decision-stats" id="decisionStats" style="display:none">
+        <div>当前单价<b id="statPrice">—</b></div>
+        <div>保守红线<b id="statLine">—</b></div>
+        <div id="statDiffLabel">差值<b id="statDiff">—</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">预计利润 <span class="tag">按历史售价估算</span></div>
+      <div class="profit-hero">
+        <div class="profit-amount none" id="profitAmount">—</div>
+        <div class="profit-margin" id="profitMargin">输入数据后显示</div>
+      </div>
+      <div class="profit-breakdown" id="profitBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">采购红线标尺</div>
+      <div class="gauge">
+        <div class="bar" id="bar">
+          <div class="seg green" id="segGreen"></div>
+          <div class="seg amber" id="segAmber"></div>
+          <div class="seg red" id="segRed"></div>
+          <div class="marker" id="marker" style="display:none"><span class="bubble" id="bubble"></span></div>
+        </div>
+        <div class="gauge-legend">
+          <span><i class="dot green"></i>可买 ≤ <b id="legendLow">—</b></span>
+          <span><i class="dot amber"></i>谨慎 ≤ <b id="legendHigh">—</b></span>
+          <span><i class="dot red"></i>不买 &gt; <b id="legendHigh2">—</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">不同出肉率下的结果</div>
+      <div class="compare" id="compare">
+        <div class="col"><div class="name">保守</div><div class="val">—</div><div class="sub">最高可接受价</div></div>
+        <div class="col"><div class="name">中性</div><div class="val">—</div><div class="sub">最高可接受价</div></div>
+        <div class="col"><div class="name">乐观</div><div class="val">—</div><div class="sub">最高可接受价</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">如果一定要买：需要满足什么</div>
+      <div id="reverse"><div class="note">输入数据后显示</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>历史参数与成本设置</span>
+        <button class="btn-ghost" id="toggleSettings">展开</button>
+      </div>
+      <div id="settingsBody" style="display:none">
+        <div class="input-grid">
+          <div class="field small">
+            <label>屠宰人工（元/批）</label>
+            <input type="number" inputmode="decimal" step="any" id="labor">
+          </div>
+          <div class="field small">
+            <label>副产物收入（元/批，可填0）</label>
+            <input type="number" inputmode="decimal" step="any" id="byproduct">
+          </div>
+        </div>
+        <div class="field small">
+          <label>历史加权平均售价（元/斤）</label>
+          <input type="number" inputmode="decimal" step="any" id="avgPrice">
+        </div>
+        <div class="input-grid">
+          <div class="field small">
+            <label>出肉率·保守（%）</label>
+            <input type="number" inputmode="decimal" step="any" id="rateLow">
+          </div>
+          <div class="field small">
+            <label>出肉率·中性（%）</label>
+            <input type="number" inputmode="decimal" step="any" id="rateMid">
+          </div>
+        </div>
+        <div class="field small">
+          <label>出肉率·乐观（%）</label>
+          <input type="number" inputmode="decimal" step="any" id="rateHigh">
+        </div>
+        <div class="note" style="margin-top:4px">参数保存在本机，下次打开自动带出。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>历史数据导入（可选）</span>
+        <button class="btn-ghost" id="toggleHistory">展开</button>
+      </div>
+      <div id="historyBody" style="display:none">
+        <div class="note" style="margin-bottom:8px">
+          每行一条，逗号分隔：<b>日期,毛重,活牛单价,屠宰斤数,售卖金额</b><br>
+          例：2026/12/2,922,15.8,409,13280
+        </div>
+        <textarea id="historyText" placeholder="2026/12/2,922,15.8,409,13280&#10;2026/12/3,900,15.6,388,12600"></textarea>
+        <div class="row-btns">
+          <button class="btn" id="btnAnalyze">从历史数据计算</button>
+          <button class="btn secondary" id="btnApply" style="display:none">应用到参数</button>
+        </div>
+        <div class="history-result" id="historyResult"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">计算口径</div>
+      <div class="note">
+        <b>采购成本</b> = 毛重 × 活牛单价<br>
+        <b>总成本</b> = 采购成本 + 人工 − 副产物收入<br>
+        <b>预计利润</b> = 毛重 × 中性出肉率 × 历史均价 − 总成本<br>
+        <b>最高可接受活牛价</b> = 出肉率 × 历史均价 − (人工 − 副产物) ÷ 毛重<br>
+        <b>保本加权售价</b> = 总成本 ÷ (毛重 × 出肉率)<br><br>
+        决策逻辑：当前价 ≤ 保守红线 → 可买；介于保守与乐观红线之间 → 谨慎；高于乐观红线 → 不建议买。出肉率建议取历史 25 分位作保守值，避免乐观估计。
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 屠宰核算 ================= -->
+  <div class="panel" id="panel-slaughter">
+    <div class="card">
+      <div class="card-title">本批牛屠宰数据 <span class="tag purple">屠宰后输入</span></div>
+      <div class="input-grid">
+        <div class="field">
+          <label>活牛单价（元/斤）</label>
+          <input type="number" inputmode="decimal" step="any" id="slPrice" placeholder="15.8">
+        </div>
+        <div class="field">
+          <label>毛重（斤）</label>
+          <input type="number" inputmode="decimal" step="any" id="slWeight" placeholder="922">
+        </div>
+      </div>
+      <div class="input-grid" style="margin-top:12px">
+        <div class="field">
+          <label>屠宰斤数（斤）</label>
+          <input type="number" inputmode="decimal" step="any" id="slQty" placeholder="409">
+        </div>
+        <div class="field">
+          <label>售卖总额（元）</label>
+          <input type="number" inputmode="decimal" step="any" id="slRevenue" placeholder="13280">
+        </div>
+      </div>
+      <div class="input-grid" style="margin-top:12px">
+        <div class="field small">
+          <label>屠宰人工（元/批）</label>
+          <input type="number" inputmode="decimal" step="any" id="slLabor">
+        </div>
+        <div class="field small">
+          <label>副产物收入（元/批）</label>
+          <input type="number" inputmode="decimal" step="any" id="slByproduct">
+        </div>
+      </div>
+      <div class="note" style="margin-top:8px">人工和副产物与买牛决策共享，改一处两边同步。</div>
+    </div>
+
+    <!-- 三大核心指标 -->
+    <div class="hero-grid" id="heroGrid">
+      <div class="hero-item rate">
+        <div class="k">出肉率</div>
+        <div class="v" id="heroRate">—</div>
+        <div class="s" id="heroRateSub">历史 40%—44%</div>
+      </div>
+      <div class="hero-item price">
+        <div class="k">售卖单价</div>
+        <div class="v" id="heroPrice">—</div>
+        <div class="s" id="heroPriceSub">元/斤（加权）</div>
+      </div>
+      <div class="hero-item profit zero" id="heroProfitBox">
+        <div class="k">利润</div>
+        <div class="v" id="heroProfit">—</div>
+        <div class="s" id="heroProfitSub">元</div>
+      </div>
+    </div>
+
+    <!-- 盈亏结论 -->
+    <div class="verdict-box" id="slVerdictBox" style="display:none">
+      <div class="title" id="slVerdictTitle">—</div>
+      <div class="text" id="slVerdictText">—</div>
+    </div>
+
+    <!-- 详细指标 -->
+    <div class="card">
+      <div class="card-title">关键指标明细</div>
+      <div class="detail-grid" id="slDetail"></div>
+    </div>
+
+    <!-- 指导生产 -->
+    <div class="card">
+      <div class="card-title">指导生产建议 <span class="tag green">看完就知道下一步</span></div>
+      <div id="slAdvice"><div class="note">输入数据后显示</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">屠宰核算口径</div>
+      <div class="note">
+        <b>出肉率</b> = 屠宰斤数 ÷ 毛重<br>
+        <b>售卖单价</b> = 售卖总额 ÷ 屠宰斤数<br>
+        <b>利润</b> = 售卖总额 −（毛重×活牛单价 + 人工 − 副产物）<br>
+        <b>保本加权售价</b> = 总成本 ÷ 屠宰斤数<br>
+        <b>盈亏平衡出肉率</b> = 总成本 ÷ 售卖单价 ÷ 毛重<br>
+        <b>盈亏平衡活牛价</b> =（售卖总额 + 副产物 − 人工）÷ 毛重<br>
+        <b>每斤活重毛利</b> = 利润 ÷ 毛重
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ===== 状态 =====
+  var state = {
+    weight: 922,
+    price: 15.8,
+    labor: 600,
+    avgPrice: 33.3,
+    byproduct: 0,
+    rateLow: 0.40,
+    rateMid: 0.42,
+    rateHigh: 0.44,
+    slWeight: 922,
+    slPrice: 15.8,
+    slQty: 409,
+    slRevenue: 13280
+  };
+
+  var STORAGE_KEY = 'cattleBuySettings';
+  var ALL_KEYS = ['labor','avgPrice','byproduct','rateLow','rateMid','rateHigh','slWeight','slPrice','slQty','slRevenue'];
+
+  // 恢复
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved) {
+      ALL_KEYS.forEach(function(k){
+        if (typeof saved[k] === 'number' && isFinite(saved[k])) state[k] = saved[k];
+      });
+    }
+  } catch(e) {}
+
+  function saveSettings(){
+    var s = {};
+    ALL_KEYS.forEach(function(k){ s[k] = state[k]; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch(e) {}
+  }
+
+  // ===== 工具 =====
+  function fmt(n, d){
+    if (!isFinite(n)) return '—';
+    return n.toLocaleString('zh-CN', {minimumFractionDigits: d, maximumFractionDigits: d});
+  }
+  function pct(r){ return fmt(r * 100, 0) + '%'; }
+  function pct1(r){ return fmt(r * 100, 1) + '%'; }
+  function el(id){ return document.getElementById(id); }
+
+  // ===== 买牛决策计算 =====
+  function calcBuy(rate){
+    var W = state.weight, P = state.price, F = state.labor, S = state.avgPrice, M = state.byproduct;
+    var cost = W * P;
+    var totalCost = cost + F - M;
+    var qty = W * rate;
+    var revenue = qty * S;
+    var profit = revenue - totalCost;
+    var pMax = rate * S - (F - M) / W;
+    var sMin = qty > 0 ? totalCost / qty : 0;
+    return {cost:cost, totalCost:totalCost, qty:qty, revenue:revenue, profit:profit, pMax:pMax, sMin:sMin};
+  }
+
+  function renderBuy(){
+    var W = state.weight, P = state.price;
+
+    if (!(W > 0) || !(P > 0)) {
+      el('decision').className = 'decision';
+      el('verdict').textContent = '请输入数据';
+      el('verdictDesc').textContent = '输入毛重和单价后自动判断';
+      el('decisionStats').style.display = 'none';
+      el('marker').style.display = 'none';
+      el('compare').innerHTML =
+        '<div class="col"><div class="name">保守</div><div class="val">—</div><div class="sub">最高可接受价</div></div>' +
+        '<div class="col"><div class="name">中性</div><div class="val">—</div><div class="sub">最高可接受价</div></div>' +
+        '<div class="col"><div class="name">乐观</div><div class="val">—</div><div class="sub">最高可接受价</div></div>';
+      el('reverse').innerHTML = '<div class="note">输入数据后显示</div>';
+      var pa = el('profitAmount');
+      pa.textContent = '—';
+      pa.className = 'profit-amount none';
+      el('profitMargin').textContent = '输入数据后显示';
+      el('profitBreakdown').innerHTML = '';
+      return;
+    }
+
+    var low = calcBuy(state.rateLow);
+    var mid = calcBuy(state.rateMid);
+    var high = calcBuy(state.rateHigh);
+
+    var level, verdict, desc;
+    if (P <= low.pMax) {
+      level = 'buy'; verdict = '可以买';
+      desc = '按保守出肉率 ' + pct(state.rateLow) + ' 计算仍有利润空间';
+    } else if (P <= high.pMax) {
+      level = 'caution'; verdict = '谨慎买';
+      desc = '保守出肉率下亏损，需达到 ' + pct(state.rateHigh) + ' 出肉率或补足副产物才能保本';
+    } else {
+      level = 'reject'; verdict = '不建议买';
+      desc = '按历史最高出肉率 ' + pct(state.rateHigh) + ' 也亏损，当前价高于采购红线';
+    }
+    el('decision').className = 'decision ' + level;
+    el('verdict').textContent = verdict;
+    el('verdictDesc').textContent = desc;
+
+    var diff = P - low.pMax;
+    el('decisionStats').style.display = 'grid';
+    el('statPrice').textContent = fmt(P, 2);
+    el('statLine').textContent = fmt(low.pMax, 2);
+    el('statDiffLabel').innerHTML = (diff > 0 ? '高于红线' : '低于红线') +
+      '<b id="statDiff">' + fmt(Math.abs(diff), 2) + '</b>';
+
+    var profitAmt = mid.profit;
+    var margin = mid.revenue > 0 ? profitAmt / mid.revenue : 0;
+    var pa2 = el('profitAmount');
+    pa2.textContent = (profitAmt >= 0 ? '+' : '') + fmt(profitAmt, 0) + ' 元';
+    pa2.className = 'profit-amount ' + (profitAmt >= 0 ? 'pos' : 'neg');
+    el('profitMargin').textContent =
+      '预计利润率 ' + fmt(margin * 100, 1) + '% · 按历史均价 ' + fmt(state.avgPrice, 2) +
+      ' 元/斤、出肉率 ' + pct(state.rateMid) + ' 估算';
+    el('profitBreakdown').innerHTML =
+      '<div class="item"><div class="k">预计售卖收入</div><div class="v">' + fmt(mid.revenue, 0) + ' 元</div></div>' +
+      '<div class="item"><div class="k">采购成本</div><div class="v">' + fmt(mid.cost, 0) + ' 元</div></div>' +
+      '<div class="item"><div class="k">屠宰人工</div><div class="v">' + fmt(state.labor, 0) + ' 元</div></div>' +
+      '<div class="item"><div class="k">副产物抵扣</div><div class="v">' + fmt(state.byproduct, 0) + ' 元</div></div>';
+
+    var lowP = Math.max(0, low.pMax);
+    var highP = Math.max(lowP + 0.01, high.pMax);
+    var total = Math.max(P, highP) * 1.15;
+    if (!(total > 0)) total = 1;
+    var greenW = Math.max(0, Math.min(100, lowP / total * 100));
+    var amberW = Math.max(0, Math.min(100 - greenW, (highP - lowP) / total * 100));
+    var redW = Math.max(0, 100 - greenW - amberW);
+    el('segGreen').style.width = greenW + '%';
+    el('segAmber').style.width = amberW + '%';
+    el('segRed').style.width = redW + '%';
+    var markerLeft = Math.min(99, Math.max(1, P / total * 100));
+    el('marker').style.display = 'block';
+    el('marker').style.left = markerLeft + '%';
+    el('bubble').textContent = fmt(P, 2);
+
+    el('legendLow').textContent = fmt(low.pMax, 2) + ' 元/斤';
+    el('legendHigh').textContent = fmt(high.pMax, 2) + ' 元/斤';
+    el('legendHigh2').textContent = fmt(high.pMax, 2) + ' 元/斤';
+
+    var items = [
+      {name:'保守', rate:state.rateLow, r:low},
+      {name:'中性', rate:state.rateMid, r:mid},
+      {name:'乐观', rate:state.rateHigh, r:high}
+    ];
+    el('compare').innerHTML = items.map(function(it){
+      var cls = it.r.profit >= 0 ? 'pos' : 'neg';
+      var word = it.r.profit >= 0 ? '盈' : '亏';
+      return '<div class="col">' +
+        '<div class="name">' + it.name + ' ' + pct(it.rate) + '</div>' +
+        '<div class="val">' + fmt(it.r.pMax, 2) + '</div>' +
+        '<div class="sub">最高可接受价</div>' +
+        '<div class="sub ' + cls + '">预估' + word + ' ' + fmt(Math.abs(it.r.profit), 0) + ' 元</div>' +
+        '</div>';
+    }).join('');
+
+    var k = state.rateMid * state.avgPrice - P;
+    var fixed = state.labor - state.byproduct;
+    var weightNote;
+    if (k > 0) {
+      var wMin = fixed / k;
+      weightNote = '毛重需 ≥ <b>' + fmt(Math.max(0, wMin), 0) + ' 斤</b>才能覆盖固定成本；低于此重量即使每斤有毛利也不够抵人工';
+    } else {
+      weightNote = '<b>任何重量都亏损</b>，且越重亏越多（每斤活重边际毛利 ' + fmt(k, 2) + ' 元）';
+    }
+    var needByproduct = Math.max(0, (P - low.pMax) * W);
+    var needPriceLow = low.sMin;
+    var needPriceHigh = high.sMin;
+
+    el('reverse').innerHTML =
+      '<div class="rev-row"><span class="rev-label">保本加权售价（保守 ' + pct(state.rateLow) + '）</span>' +
+        '<span class="rev-value">' + fmt(needPriceLow, 2) + ' 元/斤<small>低于此价必亏</small></span></div>' +
+      '<div class="rev-row"><span class="rev-label">保本加权售价（乐观 ' + pct(state.rateHigh) + '）</span>' +
+        '<span class="rev-value">' + fmt(needPriceHigh, 2) + ' 元/斤<small>最好情况下的底线</small></span></div>' +
+      '<div class="rev-row"><span class="rev-label">按保守出肉率需补副产物</span>' +
+        '<span class="rev-value">' + fmt(needByproduct, 0) + ' 元<small>本批皮/内脏/骨/油合计</small></span></div>' +
+      '<div class="rev-row"><span class="rev-label">临界毛重（中性 ' + pct(state.rateMid) + '）</span>' +
+        '<span class="rev-value" style="font-weight:600;text-align:right">' + weightNote + '</span></div>';
+  }
+
+  // ===== 屠宰核算计算 =====
+  function calcSlaughter(){
+    var W = state.slWeight, P = state.slPrice, Q = state.slQty, R = state.slRevenue;
+    var F = state.labor, M = state.byproduct;
+
+    var purchase = W * P;
+    var totalCost = purchase + F - M;
+    var rate = W > 0 ? Q / W : 0;
+    var avgPrice = Q > 0 ? R / Q : 0;
+    var profit = R - totalCost;
+    var margin = R > 0 ? profit / R : 0;
+
+    var sMin = Q > 0 ? totalCost / Q : 0;
+    var revPerW = W > 0 ? R / W : 0;
+    var costPerW = W > 0 ? totalCost / W : 0;
+    var profitPerW = W > 0 ? profit / W : 0;
+    var costPerQ = Q > 0 ? totalCost / Q : 0;
+    var profitPerQ = Q > 0 ? profit / Q : 0;
+
+    // 盈亏平衡出肉率：售价已定，需要多少出肉率才保本
+    var breakevenQ = avgPrice > 0 ? totalCost / avgPrice : 0;
+    var breakevenRate = W > 0 ? breakevenQ / W : 0;
+
+    // 盈亏平衡活牛价
+    var breakevenPrice = W > 0 ? (R + M - F) / W : 0;
+
+    // 副产物、人工占总成本比
+    var byproductRatio = totalCost > 0 ? M / totalCost : 0;
+    var laborRatio = totalCost > 0 ? F / totalCost : 0;
+
+    return {
+      W:W, P:P, Q:Q, R:R, F:F, M:M,
+      purchase:purchase, totalCost:totalCost,
+      rate:rate, avgPrice:avgPrice, profit:profit, margin:margin,
+      sMin:sMin, revPerW:revPerW, costPerW:costPerW, profitPerW:profitPerW,
+      costPerQ:costPerQ, profitPerQ:profitPerQ,
+      breakevenQ:breakevenQ, breakevenRate:breakevenRate, breakevenPrice:breakevenPrice,
+      byproductRatio:byproductRatio, laborRatio:laborRatio
+    };
+  }
+
+  function renderSlaughter(){
+    var d = calcSlaughter();
+    var valid = d.W > 0 && d.P > 0 && d.Q > 0 && d.R > 0;
+
+    if (!valid) {
+      el('heroRate').textContent = '—';
+      el('heroRateSub').textContent = '历史 40%—44%';
+      el('heroPrice').textContent = '—';
+      el('heroPriceSub').textContent = '元/斤（加权）';
+      el('heroProfit').textContent = '—';
+      el('heroProfitSub').textContent = '元';
+      el('heroProfitBox').className = 'hero-item profit zero';
+      el('slVerdictBox').style.display = 'none';
+      el('slDetail').innerHTML = '<div class="note" style="grid-column:1/-1">输入活牛单价、毛重、屠宰斤数、售卖总额后显示</div>';
+      el('slAdvice').innerHTML = '<div class="note">输入数据后显示</div>';
+      return;
+    }
+
+    // ---- 三大核心指标 ----
+    el('heroRate').textContent = pct1(d.rate);
+    var rateCls = d.rate < 0.40 ? 'neg' : (d.rate > 0.44 ? 'neg' : 'pos');
+    el('heroRateSub').innerHTML = d.rate < 0.40 ? '低于历史下限 40%'
+      : (d.rate > 0.44 ? '高于历史上限 44%' : '在历史 40%—44% 区间内');
+
+    el('heroPrice').textContent = fmt(d.avgPrice, 2);
+    el('heroPriceSub').innerHTML = d.avgPrice >= d.sMin
+      ? '高于保本线 ' + fmt(d.sMin, 2)
+      : '低于保本线 ' + fmt(d.sMin, 2);
+
+    var profitCls = d.profit > 0 ? 'pos' : (d.profit < 0 ? 'neg' : 'zero');
+    el('heroProfitBox').className = 'hero-item profit ' + profitCls;
+    el('heroProfit').textContent = (d.profit >= 0 ? '+' : '') + fmt(d.profit, 0);
+    el('heroProfitSub').innerHTML = d.profit >= 0
+      ? '盈利 · 毛利率 ' + fmt(d.margin * 100, 1) + '%'
+      : '亏损 · 毛利率 ' + fmt(d.margin * 100, 1) + '%';
+
+    // ---- 盈亏结论 ----
+    var vb = el('slVerdictBox');
+    vb.style.display = 'block';
+    if (d.profit >= 0) {
+      vb.className = 'verdict-box pos';
+      el('slVerdictTitle').textContent = '这批牛赚钱 +' + fmt(d.profit, 0) + ' 元';
+      el('slVerdictText').textContent =
+        '出肉率 ' + pct1(d.rate) + '，售价 ' + fmt(d.avgPrice, 2) + ' 元/斤，高于保本线 ' +
+        fmt(d.sMin, 2) + ' 元/斤。每斤活重赚 ' + fmt(d.profitPerW, 2) + ' 元。';
+    } else {
+      var reasons = [];
+      if (d.rate < 0.40) reasons.push('出肉率偏低（' + pct1(d.rate) + '）');
+      if (d.avgPrice < d.sMin) reasons.push('售价低于保本线（差 ' + fmt(d.sMin - d.avgPrice, 2) + ' 元/斤）');
+      if (d.P > d.breakevenPrice) reasons.push('活牛价偏高（高 ' + fmt(d.P - d.breakevenPrice, 2) + ' 元/斤）');
+      if (d.M <= 0) reasons.push('副产物未计入');
+      vb.className = 'verdict-box neg';
+      el('slVerdictTitle').textContent = '这批牛亏损 ' + fmt(Math.abs(d.profit), 0) + ' 元';
+      el('slVerdictText').textContent =
+        '主要原因：' + (reasons.length ? reasons.join('；') : '成本与售价倒挂') + '。每斤活重亏 ' +
+        fmt(Math.abs(d.profitPerW), 2) + ' 元。';
+    }
+
+    // ---- 详细指标 ----
+    var detailItems = [
+      {k:'采购成本', v: fmt(d.purchase, 0) + ' 元', s:'毛重 ' + fmt(d.W, 0) + ' × 单价 ' + fmt(d.P, 2)},
+      {k:'总成本', v: fmt(d.totalCost, 0) + ' 元', s:'采购 + 人工 ' + fmt(d.F, 0) + ' − 副产物 ' + fmt(d.M, 0)},
+      {k:'保本加权售价', v: fmt(d.sMin, 2) + ' 元/斤', s:'低于此价必亏'},
+      {k:'每斤活重收入', v: fmt(d.revPerW, 2) + ' 元', s:'售卖总额 ÷ 毛重'},
+      {k:'每斤活重成本', v: fmt(d.costPerW, 2) + ' 元', s:'总成本 ÷ 毛重'},
+      {k:'每斤活重毛利', v: (d.profitPerW >= 0 ? '+' : '') + fmt(d.profitPerW, 2) + ' 元', s: d.profitPerW >= 0 ? '正数，采购价有空间' : '负数，采购价偏高'},
+      {k:'每斤屠宰斤数毛利', v: (d.profitPerQ >= 0 ? '+' : '') + fmt(d.profitPerQ, 2) + ' 元', s:'利润 ÷ 屠宰斤数'},
+      {k:'盈亏平衡出肉率', v: pct1(d.breakevenRate), s:'达到此出肉率才保本'},
+      {k:'盈亏平衡活牛价', v: fmt(d.breakevenPrice, 2) + ' 元/斤', s:'活牛价低于此值才安全'},
+      {k:'副产物占总成本', v: pct1(d.byproductRatio), s:'副产物 ' + fmt(d.M, 0) + ' 元'},
+      {k:'人工占总成本', v: pct1(d.laborRatio), s:'人工 ' + fmt(d.F, 0) + ' 元'},
+      {k:'毛利率', v: fmt(d.margin * 100, 1) + '%', s: d.profit >= 0 ? '盈利质量' : '亏损幅度'}
+    ];
+    el('slDetail').innerHTML = detailItems.map(function(it){
+      return '<div class="item"><div class="k">' + it.k + '</div><div class="v">' + it.v + '</div><div class="s">' + it.s + '</div></div>';
+    }).join('');
+
+    // ---- 指导生产 ----
+    var tips = [];
+
+    // 出肉率
+    if (d.rate < 0.40) {
+      tips.push({type:'bad', title:'出肉率偏低：' + pct1(d.rate),
+        text:'低于历史下限 40%。检查掉秤、运输损耗、称重口径，或是否少计屠宰斤数。出肉率每提高 1 个百分点，按当前售价可多卖约 ' + fmt(d.W * 0.01 * d.avgPrice, 0) + ' 元。'});
+    } else if (d.rate > 0.44) {
+      tips.push({type:'warn', title:'出肉率偏高：' + pct1(d.rate),
+        text:'高于历史上限 44%。确认屠宰斤数口径是否包含副产物或是否多计，避免账面虚高。'});
+    } else {
+      tips.push({type:'good', title:'出肉率正常：' + pct1(d.rate),
+        text:'在历史 40%—44% 区间内，保持当前屠宰和称重流程即可。'});
+    }
+
+    // 售价
+    if (d.avgPrice >= d.sMin) {
+      tips.push({type:'good', title:'售价达标：' + fmt(d.avgPrice, 2) + ' 元/斤',
+        text:'高于保本线 ' + fmt(d.sMin, 2) + ' 元/斤，售价端没问题。重点保持高价部位价格，低值部位按计划出货。'});
+    } else {
+      tips.push({type:'bad', title:'售价低于保本线：' + fmt(d.avgPrice, 2) + ' 元/斤',
+        text:'保本线 ' + fmt(d.sMin, 2) + ' 元/斤，每斤低 ' + fmt(d.sMin - d.avgPrice, 2) + ' 元。要么提价，要么补副产物 ' + fmt((d.sMin - d.avgPrice) * d.Q, 0) + ' 元才能保本。'});
+    }
+
+    // 采购价
+    if (d.P <= d.breakevenPrice) {
+      tips.push({type:'good', title:'采购价可接受：' + fmt(d.P, 2) + ' 元/斤',
+        text:'低于盈亏平衡价 ' + fmt(d.breakevenPrice, 2) + ' 元/斤，这批采购价没有拖后腿。'});
+    } else {
+      tips.push({type:'bad', title:'采购价偏高：' + fmt(d.P, 2) + ' 元/斤',
+        text:'高于盈亏平衡价 ' + fmt(d.breakevenPrice, 2) + ' 元/斤，高 ' + fmt(d.P - d.breakevenPrice, 2) + ' 元。下一批应压价到 ' + fmt(d.breakevenPrice, 2) + ' 元/斤以内，或先锁定高价部位订单再收。'});
+    }
+
+    // 出肉率 vs 盈亏平衡出肉率
+    if (d.rate >= d.breakevenRate) {
+      tips.push({type:'good', title:'出肉率足够覆盖成本',
+        text:'盈亏平衡出肉率 ' + pct1(d.breakevenRate) + '，实际 ' + pct1(d.rate) + '，出肉率端没问题。'});
+    } else {
+      tips.push({type:'warn', title:'出肉率不足以覆盖成本',
+        text:'盈亏平衡出肉率 ' + pct1(d.breakevenRate) + '，实际 ' + pct1(d.rate) + '，低 ' + fmt((d.breakevenRate - d.rate) * 100, 1) + ' 个百分点。出肉率提升空间有限时，优先从售价和副产物补。'});
+    }
+
+    // 副产物
+    if (d.M > 0) {
+      tips.push({type:'good', title:'副产物有贡献：' + fmt(d.M, 0) + ' 元',
+        text:'占总成本 ' + pct1(d.byproductRatio) + '，相当于每斤屠宰斤数降本 ' + fmt(d.M / d.Q, 2) + ' 元。继续保持应收尽收。'});
+    } else {
+      tips.push({type:'warn', title:'副产物未计入',
+        text:'皮、内脏、骨、油、头蹄如果还没计入，每补 100 元，保本售价下降约 ' + fmt(100 / d.Q, 2) + ' 元/斤。这是最直接的降本空间。'});
+    }
+
+    el('slAdvice').innerHTML = tips.map(function(t){
+      var icon = t.type === 'good' ? '✓' : (t.type === 'warn' ? '!' : '×');
+      return '<div class="advice-item">' +
+        '<div class="advice-icon ' + t.type + '">' + icon + '</div>' +
+        '<div class="advice-body">' +
+          '<div class="advice-title">' + t.title + '</div>' +
+          '<div class="advice-text">' + t.text + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ===== 统一刷新 =====
+  function recalc(){
+    renderBuy();
+    renderSlaughter();
+    saveSettings();
+  }
+
+  // ===== 输入绑定：买牛决策 =====
+  function bindNumber(id, key, isPercent){
+    var e = el(id);
+    if (!e) return;
+    e.value = isPercent ? Math.round(state[key] * 1000) / 10 : state[key];
+    e.addEventListener('input', function(){
+      var v = parseFloat(e.value);
+      if (isNaN(v)) return;
+      if (isPercent) {
+        if (v < 0) v = 0;
+        if (v > 100) v = 100;
+        state[key] = v / 100;
+      } else {
+        if (v < 0) v = 0;
+        state[key] = v;
+      }
+      recalc();
+    });
+  }
+
+  bindNumber('weight', 'weight', false);
+  bindNumber('price', 'price', false);
+  bindNumber('labor', 'labor', false);
+  bindNumber('byproduct', 'byproduct', false);
+  bindNumber('avgPrice', 'avgPrice', false);
+  bindNumber('rateLow', 'rateLow', true);
+  bindNumber('rateMid', 'rateMid', true);
+  bindNumber('rateHigh', 'rateHigh', true);
+
+  // ===== 输入绑定：屠宰核算 =====
+  function bindSlaughter(id, key){
+    var e = el(id);
+    if (!e) return;
+    e.value = state[key];
+    e.addEventListener('input', function(){
+      var v = parseFloat(e.value);
+      if (isNaN(v)) return;
+      state[key] = Math.max(0, v);
+      recalc();
+    });
+  }
+
+  bindSlaughter('slPrice', 'slPrice');
+  bindSlaughter('slWeight', 'slWeight');
+  bindSlaughter('slQty', 'slQty');
+  bindSlaughter('slRevenue', 'slRevenue');
+  bindSlaughter('slLabor', 'labor');
+  bindSlaughter('slByproduct', 'byproduct');
+
+  // 人工/副产物共享，同步两个输入框（跳过正在输入的框）
+  function syncSharedInputs(){
+    var pairs = [['labor', 'slLabor'], ['byproduct', 'slByproduct'], ['slLabor', 'labor'], ['slByproduct', 'byproduct']];
+    // 简化：直接同步 labor/byproduct 到所有对应输入框
+    [['labor', 'labor'], ['labor', 'slLabor'], ['byproduct', 'byproduct'], ['byproduct', 'slByproduct']].forEach(function(pair){
+      var target = el(pair[1]);
+      if (!target) return;
+      if (target === document.activeElement) return;
+      var val = state[pair[0]];
+      var cur = parseFloat(target.value);
+      if (cur !== val) target.value = val;
+    });
+  }
+
+  // 在 recalc 后同步
+  var _recalc = recalc;
+  recalc = function(){
+    _recalc();
+    syncSharedInputs();
+  };
+
+  // ===== 折叠 =====
+  el('toggleSettings').addEventListener('click', function(){
+    var body = el('settingsBody');
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : 'block';
+    this.textContent = open ? '展开' : '收起';
+  });
+
+  el('toggleHistory').addEventListener('click', function(){
+    var body = el('historyBody');
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : 'block';
+    this.textContent = open ? '展开' : '收起';
+  });
+
+  // ===== 历史数据分析 =====
+  function percentile(sorted, p){
+    if (sorted.length === 0) return 0;
+    if (sorted.length === 1) return sorted[0];
+    var idx = (sorted.length - 1) * p;
+    var lo = Math.floor(idx), hi = Math.ceil(idx);
+    if (lo === hi) return sorted[lo];
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+  }
+
+  function analyzeHistory(text){
+    var rows = [];
+    var lines = text.split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++){
+      var line = lines[i].trim();
+      if (!line) continue;
+      var parts = line.split(/[,\t，]/).map(function(s){ return s.trim(); });
+      if (parts.length < 5) continue;
+      var weight = parseFloat(parts[1]);
+      var price = parseFloat(parts[2]);
+      var qty = parseFloat(parts[3]);
+      var revenue = parseFloat(parts[4]);
+      if (![weight, price, qty, revenue].every(function(n){ return isFinite(n) && n > 0; })) continue;
+      if (qty > weight) continue;
+      rows.push({weight:weight, price:price, qty:qty, revenue:revenue, rate:qty/weight});
+    }
+    if (rows.length === 0) return null;
+    var totalQty = rows.reduce(function(s, r){ return s + r.qty; }, 0);
+    var totalRev = rows.reduce(function(s, r){ return s + r.revenue; }, 0);
+    var rates = rows.map(function(r){ return r.rate; }).sort(function(a,b){ return a-b; });
+    return {
+      n: rows.length,
+      avgPrice: totalRev / totalQty,
+      rateLow: percentile(rates, 0.25),
+      rateMid: percentile(rates, 0.5),
+      rateHigh: percentile(rates, 0.75)
+    };
+  }
+
+  var pendingHistory = null;
+
+  el('btnAnalyze').addEventListener('click', function(){
+    var text = el('historyText').value;
+    var result = analyzeHistory(text);
+    var box = el('historyResult');
+    if (!result) {
+      box.className = 'history-result show';
+      box.innerHTML = '<span style="color:var(--red)">没有解析到有效数据，请检查格式：日期,毛重,活牛单价,屠宰斤数,售卖金额</span>';
+      el('btnApply').style.display = 'none';
+      pendingHistory = null;
+      return;
+    }
+    pendingHistory = result;
+    box.className = 'history-result show';
+    box.innerHTML =
+      '<div><span class="k">有效样本：</span><span class="v">' + result.n + '</span> 条</div>' +
+      '<div><span class="k">加权平均售价：</span><span class="v">' + fmt(result.avgPrice, 2) + '</span> 元/斤</div>' +
+      '<div><span class="k">出肉率 25 分位（保守）：</span><span class="v">' + pct(result.rateLow) + '</span></div>' +
+      '<div><span class="k">出肉率 50 分位（中性）：</span><span class="v">' + pct(result.rateMid) + '</span></div>' +
+      '<div><span class="k">出肉率 75 分位（乐观）：</span><span class="v">' + pct(result.rateHigh) + '</span></div>';
+    el('btnApply').style.display = 'block';
+  });
+
+  el('btnApply').addEventListener('click', function(){
+    if (!pendingHistory) return;
+    state.avgPrice = pendingHistory.avgPrice;
+    state.rateLow = pendingHistory.rateLow;
+    state.rateMid = pendingHistory.rateMid;
+    state.rateHigh = pendingHistory.rateHigh;
+    el('avgPrice').value = state.avgPrice.toFixed(2);
+    el('rateLow').value = (state.rateLow * 100).toFixed(1);
+    el('rateMid').value = (state.rateMid * 100).toFixed(1);
+    el('rateHigh').value = (state.rateHigh * 100).toFixed(1);
+    recalc();
+    el('btnApply').textContent = '已应用 ✓';
+    var btn = el('btnApply');
+    setTimeout(function(){ btn.textContent = '应用到参数'; }, 1500);
+  });
+
+  // ===== Tab 切换 =====
+  document.querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      el('panel-' + btn.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+
+  // ===== 初始化 =====
+  el('weight').value = state.weight;
+  el('price').value = state.price;
+  el('slLabor').value = state.labor;
+  el('slByproduct').value = state.byproduct;
+  recalc();
+})();
+</script>
+</body>
+</html>
